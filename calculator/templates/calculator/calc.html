@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .calc { width: 300px; margin: 0 auto; }
+        input, select, button { 
+            width: 100%; 
+            padding: 8px; 
+            margin: 5px 0; 
+            box-sizing: border-box;
+        }
+        button { background: #4CAF50; color: white; border: none; }
+        .history { margin-top: 30px; padding-top: 20px; border-top: 2px solid #ccc; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="calc">
+        <h2>Калькулятор</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <input type="number" step="any" name="num1" placeholder="Первое число" required>
+            
+            <select name="operation">
+                <option value="+">+ (сложение)</option>
+                <option value="-">- (вычитание)</option>
+                <option value="*">* (умножение)</option>
+                <option value="/">/ (деление)</option>
+            </select>
+            
+            <input type="number" step="any" name="num2" placeholder="Второе число" required>
+            
+            <button type="submit">Посчитать</button>
+        </form>
+        
+        {% if result %}
+            <h3>Результат: 
+                {% if "Ошибка" in result %}
+                    <span class="error">{{ result }}</span>
+                {% else %}
+                    {{ result }}
+                {% endif %}
+            </h3>
+        {% endif %}
+    </div>
+    
+    <div class="history">
+        <h3>История операций:</h3>
+        
+        {% if history %}
+            <ul>
+                {% for item in history %}
+                    <li>{{ item.a }} {{ item.operation }} {{ item.b }} = {{ item.result }} 
+                        <small>({{ item.date|date:"d.m.Y H:i" }})</small>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'delete_history' %}">
+                <button style="background: #f44336;">Очистить историю</button>
+            </a>
+        {% else %}
+            <p>История пуста</p>
+        {% endif %}
+    </div>
+</body>
+</html>
